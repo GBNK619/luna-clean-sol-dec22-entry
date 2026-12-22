@@ -33,6 +33,8 @@ import type { BarsState, Batch, OrderInput } from './vendor/makefun-bars.ts';
 
 const MAX_SLIPPAGE_BPS = 50;
 const EMA_SCALE = 1_000_000n; // fixed-point scale for EMA values
+const TAKE_PROFIT_PERMILLE = 1038n; // exit at or above 103.8% of cost
+const STOP_LOSS_PERMILLE = 952n; // exit at or below 95.2% of cost
 const U64_RE = /^(0|[1-9][0-9]{0,19})$/;
 const SYMBOL_RE = /^[A-Z0-9]{1,20}$/;
 
@@ -183,8 +185,8 @@ function onBatch(state: BarsState, batch: Batch): OrderInput[] {
     if (position.cost > 0n) {
       const value = valueAt(state, symbolMeta, position.qty, close);
       if (value !== null) {
-        if (value * 1000n >= position.cost * 1038n) exit = true; // >= 103.8% of cost
-        else if (value * 1000n <= position.cost * 952n) exit = true; // <= 95.2% of cost
+        if (value * 1000n >= position.cost * TAKE_PROFIT_PERMILLE) exit = true;
+        else if (value * 1000n <= position.cost * STOP_LOSS_PERMILLE) exit = true;
       }
     }
     if (!exit && entry.bearStreak >= 3) exit = true; // EMA10 < EMA30, 3 bars running

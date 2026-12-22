@@ -81,3 +81,5 @@ fewer trades and capped upside per trade — by design.
   the next open; the 50 bps slippage bound can cause rejections in fast
   moves, which the bot accepts rather than chasing.
 - No performance is claimed: this is a rules description, not a backtest.
+
+Validated locally before submission.
